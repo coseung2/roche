@@ -9,7 +9,7 @@ repository = "https://github.com/coseung2/roche"
 
 [dependencies]
 arboard = { version = "3", default-features = false, features = ["image-data"] }
-base64 = "0.22"
+base64 = "0.23"
 chrono = "0.4"
 getrandom = "0.3"
 eframe = { version = "0.35.0", default-features = false, features = ["default_fonts", "glow", "persistence"] }
