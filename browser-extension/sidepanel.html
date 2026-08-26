@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roche Workstation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div><p class="eyebrow">ROCHE / DEVSPACE</p><h1>Workstation</h1></div>
+      <div class="connection"><span class="status-dot" id="connection-dot"></span><span id="connection-label">Mock mode</span></div>
+    </header>
+    <nav class="toolbar" aria-label="Workspace controls">
+      <button class="tool-button active" data-action="split" title="Split panes">Split</button>
+      <button class="tool-button" data-action="focus" title="Focus active pane">Focus</button>
+      <button class="tool-button" data-action="resize" title="Resize panes">Resize</button>
+      <button class="tool-button" data-action="close" title="Close active pane">Close</button>
+      <label class="endpoint-label" for="endpoint">Endpoint</label><input id="endpoint" type="url" placeholder="http://127.0.0.1:47831">
+      <button class="tool-button" id="connect" type="button">Connect</button>
+    </nav>
+    <section class="status-strip" aria-live="polite"><span id="state-badge" class="badge working">WORKING</span><span id="state-message">Mock worker is streaming events</span><button id="demo-cycle" class="text-button">Run demo cycle</button></section>
+    <section id="panes" class="panes" aria-label="Workstation panes">
+      <article class="pane" data-pane="chat"><header><div><span class="pane-kicker">MAIN</span><h2>Main ChatGPT</h2></div><button class="icon-button" data-close="chat" aria-label="Close Main ChatGPT pane">×</button></header><div class="pane-body chat-body"><div class="message assistant"><span class="avatar">R</span><p>Ready for a task. DevSpace remains the source of truth for execution.</p></div><div class="message user"><p>Inspect the current worker graph.</p></div><div class="message assistant muted"><span class="avatar">R</span><p id="chat-detail">Streaming worker snapshot…</p></div></div><footer><input id="chat-input" aria-label="Message Main ChatGPT" placeholder="Message…"><button id="send-chat" class="send-button" aria-label="Send message">↑</button></footer></article>
+      <article class="pane" data-pane="worker"><header><div><span class="pane-kicker">TASK / WORKER</span><h2>Worker</h2></div><button class="icon-button" data-close="worker" aria-label="Close Worker pane">×</button></header><div class="pane-body"><div class="worker-title"><div><strong id="worker-name">worker-07</strong><span class="mono" id="task-id">task: t-2048</span></div><span id="worker-status" class="state-chip working">Working</span></div><dl class="snapshot"><div><dt>Task status</dt><dd id="task-status">running</dd></div><div><dt>Runtime</dt><dd id="runtime">codex</dd></div><div><dt>Progress</dt><dd id="progress">42%</dd></div></dl><div class="event-log" id="event-log" aria-label="Incremental worker events"></div><div class="worker-actions"><button id="input-action" class="secondary-button">Request input</button><button id="cancel-action" class="danger-button">Cancel task</button></div></div></article>
+      <article class="pane" data-pane="terminal"><header><div><span class="pane-kicker">PROCESS</span><h2>Terminal</h2></div><button class="icon-button" data-close="terminal" aria-label="Close Terminal pane">×</button></header><div class="pane-body terminal-body"><div class="terminal-head"><span class="terminal-dot"></span><span id="process-name">devspace worker process</span><span class="mono" id="process-id">session —</span></div><pre id="terminal-output" tabindex="0" aria-label="Terminal output">$ waiting for process snapshot…</pre></div></article>
+    </section>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

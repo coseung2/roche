@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Roche Workstation",
+  "version": "0.1.0",
+  "description": "A lightweight DevSpace task and worker workstation panel.",
+  "permissions": ["sidePanel", "storage"],
+  "host_permissions": ["http://127.0.0.1/*", "http://localhost/*"],
+  "action": { "default_title": "Open Roche Workstation" },
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'self'" }
+}

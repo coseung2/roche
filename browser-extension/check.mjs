@@ -1,0 +1,14 @@
+import { readFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const manifest = JSON.parse(await readFile(new URL('./manifest.json', import.meta.url), 'utf8'));
+assert.equal(manifest.manifest_version, 3); assert.equal(manifest.side_panel.default_path, 'sidepanel.html');
+assert.equal(manifest.background.service_worker, 'background.js');
+assert.deepEqual(manifest.host_permissions, ['http://127.0.0.1/*', 'http://localhost/*']);
+const html = await readFile(new URL('./sidepanel.html', import.meta.url), 'utf8');
+const js = await readFile(new URL('./app.js', import.meta.url), 'utf8');
+const background = await readFile(new URL('./background.js', import.meta.url), 'utf8');
+for (const token of ['Main ChatGPT','Worker','Terminal','input_required','review','completed','failed','cancelled','RocheTransport']) assert(html.includes(token) || js.includes(token), `missing ${token}`);
+assert(js.includes('fetchSnapshot') && js.includes('subscribe'));
+for (const route of ['/worker.snapshot', '/worker.action']) assert(js.includes(route), `missing ${route}`);
+assert(background.includes('openPanelOnActionClick'));
+console.log('browser-extension checks: ok');
