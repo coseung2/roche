@@ -2,34 +2,15 @@ name: CI
 
 on:
   push:
-    branches:
-      - main
   pull_request:
 
-permissions:
-  contents: read
-
 jobs:
-  rust-quality:
-    name: Rust quality gate
-    runs-on: windows-latest
+  extension-check:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Install pinned Rust toolchain
-        shell: pwsh
-        run: |
-          rustup toolchain install 1.95.0 --profile minimal --component rustfmt --component clippy
-          rustup default 1.95.0
-          rustc --version
-          cargo --version
-
-      - name: Format
-        run: cargo fmt --all -- --check
-
-      - name: Clippy
-        run: cargo clippy --all-targets --all-features -- -D warnings
-
-      - name: Test
-        run: cargo test --all-targets
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate Roche browser extension
+        run: node browser-extension/check.mjs

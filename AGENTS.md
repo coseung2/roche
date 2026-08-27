@@ -1,52 +1,45 @@
-@C:\Users\coseung2\.codex\RTK.md
+# Roche repository instructions
 
-<!-- CODEGRAPH_START -->
-## CodeGraph
+## Product invariant
 
-In repositories indexed by CodeGraph (a `.codegraph/` directory exists at the repo root), reach for it BEFORE grep/find or reading files when you need to understand or locate code:
+Roche is a **ChatGPT browser-extension development workstation backed by DevSpace**.
 
-- **MCP tool** (when available): `codegraph_explore` answers most code questions in one call — the relevant symbols' verbatim source plus the call paths between them, including dynamic-dispatch hops grep can't follow. Name a file or symbol in the query to read its current line-numbered source. If it's listed but deferred, load it by name via tool search.
-- **Shell** (always works): `codegraph explore "<symbol names or question>"` prints the same output.
+- ChatGPT remains the primary browser chat surface.
+- The Roche Chromium/Whale extension owns presentation and browser integration only.
+- **DevSpace is the source of truth** for workspaces, tasks, workers, processes, execution state, durable history, recovery, and orchestration.
+- Closing the extension, closing a ChatGPT tab, changing computers, or turning off the user's development PC must not terminate DevSpace work.
+- The production architecture must not require a local Roche desktop process, Rust runtime, WebView2 host, local Codex supervisor, or local orchestration database.
 
-If there is no `.codegraph/` directory, skip CodeGraph entirely — indexing is the user's decision.
-<!-- CODEGRAPH_END -->
+Do not reintroduce the removed Rust/egui/WebView2 desktop architecture. Do not add `Cargo.toml`, `src/` Rust application code, a native Roche process, or a local execution authority unless the user explicitly changes the product direction.
 
-## Orchestration terminology
+## Browser extension boundary
 
-- Unqualified requests for `오케스트레이션`, `오케스트레이트`, `지휘`, workers, or subagents mean Codex native worker orchestration.
-- Do not infer an external web-GPT workflow from those terms. Such a workflow requires the user to request it explicitly by name.
-- DevSpace is independent workspace infrastructure and should be used only when the user explicitly places it in scope.
+The extension may provide ChatGPT conversation attribution, worker/task panes, terminal/process panes, browser turn observations, review/input/cancel/resume controls, Compact & Resume UX, worker revival UX, and a thin transport adapter to DevSpace.
 
---- project-doc ---
+The extension must not become a second orchestrator. It must not own durable Task/Worker state, schedule workers, run shell commands itself, duplicate DevSpace persistence, or infer execution truth from DOM text.
 
-# Roche AI Workstation repository instructions
+Browser DOM/Fiber observation is allowed only for browser facts DevSpace cannot know directly, such as current ChatGPT conversation identity or whether a browser turn visibly settled. Keep that code behind a narrow adapter and fail closed when attribution is ambiguous. Do not use browser scraping as the backend protocol.
 
-## Product invariants
+Never copy or export ChatGPT cookies, session storage, workspace grants, or account credentials. Do not bypass ChatGPT login, developer-mode approval, MCP permissions, rate limits, or user confirmations.
 
-- The app is a direct-Codex chat workstation; there is no external agent runtime (Herdr) dependency.
-- Codex CLI `app-server` is the only chat runtime: the app spawns it, owns its process lifetime, and tears it down on exit.
-- `LOCAL CODEX READY` requires a completed `app-server` initialize handshake. A model row is "connected" only when the CLI handshake and catalog load actually succeeded; otherwise it is labeled name-only.
-- Model catalogs are loaded from the Codex CLI config (`model_catalog_json`) with documented fallbacks; the catalog must never be presented as live proof of per-model availability.
-- Keep Codex I/O, process management, and file reads off the egui UI thread.
-- Preserve viewport-only rendering and bounded terminal memory in the performance fixtures.
+## DevSpace boundary
 
-## Chat runtime
+All execution and orchestration belongs in DevSpace. The extension consumes an explicit versioned worker contract rather than reconstructing state from UI text.
 
-The desktop app spawns a `codex app-server --stdio` child in a background worker and speaks the JSONL protocol (initialize → thread/start → turn/start → turn/steer → turn/interrupt). Assistant deltas, tool activity, and turn completion are drained as events into the chat transcript.
+The durable model must support workspace identity, task/worker/process identity, explicit lifecycle states, incremental events or revisioned snapshots, idempotent actions, and reconnect after browser/device loss without replaying submitted work.
 
-The same Rust runtime now exposes a loopback-only Web GPT / Orchestrator bridge. Web GPT must use the high-level `roche_web` control plane (`chat.*`, `task.*`, `project.snapshot`) through the connected Roche plugin and must not speak the Codex app-server protocol directly. Rust owns deterministic Task scheduling and completion state; a successful Codex turn stops at `needs_review` until approved or revised.
+Production connectivity must work without the user's original PC. `127.0.0.1` is acceptable for local development only; the product path must use a DevSpace-managed authenticated remote transport or equivalent cloud-reachable surface.
 
-The `[WEB] GPT-5.6 Sol` native UI wiring may consume the mailbox contract in `docs/WEBGPT_BRIDGE.md`: `chat.submit` / `chat.poll` on the app side and `chat.wait` / `chat.respond` on the Web GPT side. No WebView, Oracle, or OpenAI API is part of this bridge.
+## Chat On Steroids reference
+
+`totec448-spec/chat-on-steroids` is an MIT-licensed architectural reference for the browser layer. Useful patterns include conversation attribution, worker-chat spawn/revival, turn-completion detection, Compact & Resume, and extension UX. Its local Electron executor, local durable broker, local filesystem/shell authority, and PC-bound lifecycle are not the Roche backend model; those responsibilities belong to DevSpace.
+
+If source code is copied rather than independently reimplemented, preserve the upstream MIT license and attribution required by that license.
 
 ## Verification
 
-Before claiming a runtime change is complete, run:
+For the current no-build extension, run:
 
-```powershell
-cargo fmt --all -- --check
-cargo clippy --all-targets --all-features -- -D warnings
-cargo test --all-targets
-cargo check --all-targets
+```text
+node browser-extension/check.mjs
 ```
-
-For Codex integration changes, also verify the app-server initialize handshake against the installed CLI (`codex --version`, and optionally `codex app-server --stdio` probe) and confirm the catalog source resolves. Do not send real model turns unless the user asked for a live smoke.

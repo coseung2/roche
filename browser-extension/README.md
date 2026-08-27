@@ -1,21 +1,43 @@
-# Roche Workstation browser extension
+# Roche browser extension
 
-This is a no-build Chromium/Whale-compatible MV3 side-panel client for the DevSpace Tasks worker surface. It renders task, worker, and process snapshots and keeps a small incremental-event transport boundary in `window.RocheTransport`.
+This is the browser client for the Roche + DevSpace development workstation.
+
+The extension is deliberately thin: it renders durable DevSpace task/worker/process state, augments ChatGPT with workstation panes, and sends explicit user actions back to DevSpace. It is **not** the execution runtime or durable orchestrator.
+
+## Current prototype
+
+The current no-build Chromium/Whale MV3 side panel provides Main ChatGPT, Worker, and Terminal panes; explicit lifecycle states; split/focus/resize/close controls; a small `window.RocheTransport` boundary; development polling from `/worker.snapshot`; and actions through `/worker.action`.
 
 ## Load unpacked
 
-1. Open `chrome://extensions` in Chrome, or `whale://extensions` in Whale.
+1. Open `chrome://extensions` or `whale://extensions`.
 2. Enable **Developer mode**.
 3. Choose **Load unpacked**.
-4. Select this exact folder: `C:\Users\coseung2\Desktop\Projects\roche\browser-extension`.
-5. Pin the extension if desired and click its toolbar action; the service worker opens the side panel. The panel starts in deterministic mock mode; use **Run demo cycle** to exercise working, input-required, needs-review, and completed states.
+4. Select this `browser-extension` directory.
+5. Click the extension action to open the side panel.
 
-Enter a DevSpace loopback endpoint and choose **Connect**. The panel polls `<endpoint>/worker.snapshot` and sends explicit controls to `<endpoint>/worker.action`; DevSpace remains the source of truth for Tasks and process state. The endpoint is stored with `chrome.storage.local`, and reconnect restores the newest durable task. Only `http://127.0.0.1/*` and `http://localhost/*` are permitted, so a remote DevSpace must be brought to loopback by user-owned tunnel infrastructure.
+Run:
 
-## Non-goals and boundaries
+```bash
+node browser-extension/check.mjs
+```
 
-- No cookies, browser session copying, API keys, or credentials.
-- No DOM scraping as the protocol. The extension consumes explicit snapshots/events only.
-- No MCP server, task orchestration, worker scheduling, or duplicated durable state.
-- No local process ownership; DevSpace owns execution and lifecycle.
-- Pane/view preferences are local to this page and are intentionally not persisted.
+## DevSpace transport
+
+The prototype accepts a loopback endpoint for local development. That is not the production topology. Production Roche must connect to an authenticated DevSpace endpoint that survives the user's original PC going offline. Reopening the extension on another device should restore the same DevSpace task/worker/process graph without resubmitting work.
+
+The transport should evolve into a versioned snapshot + incremental-event/action protocol with stable IDs, revisions/cursors, idempotency, bounded payloads, and explicit reconnect semantics.
+
+## Browser integration direction
+
+Evaluate the proven patterns in `totec448-spec/chat-on-steroids` for ChatGPT conversation attribution, turn-completion evidence, worker conversation creation/revival, Compact & Resume, and fail-closed browser identity. Those browser facts must remain separate from DevSpace execution truth.
+
+## Boundaries
+
+- No local process ownership.
+- No shell/filesystem execution inside the extension.
+- No durable task/worker state duplicated in `chrome.storage`.
+- No ChatGPT cookie/profile/session copying.
+- No DOM scraping as the DevSpace protocol.
+- No silent replay after ambiguous disconnect.
+- No guessed conversation identity for worker-sensitive actions.
